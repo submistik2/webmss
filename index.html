@@ -1,0 +1,211 @@
+import React, { useState, useRef } from 'react';
+// Example single-file React component prototype for a professional 3D animation web app
+// Uses Tailwind classes for styling. This file is intended as a UI + skeleton only.
+// Production app would separate into modules, use state management, a backend, and integrate
+// libraries such as @react-three/fiber, drei, gsap, ammo/physx, FFmpeg (server-side), and more.
+
+export default function AnimationStudio() {
+  const [view, setView] = useState('templates'); // 'templates' | 'editor' | 'projects'
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [projectName, setProjectName] = useState('Untitled Project');
+
+  // Placeholder refs for editor canvas and timeline
+  const editorRef = useRef(null);
+  const timelineRef = useRef(null);
+
+  const sampleTemplates = [
+    { id: 'spinning-cube', title: 'Spinning Cube', description: 'Looped rotating cube animation', thumbnail: '/thumbs/cube.jpg' },
+    { id: 'walk-cycle', title: 'Character Walk', description: 'Simple humanoid walk cycle', thumbnail: '/thumbs/walk.jpg' },
+    { id: 'camera-fly', title: 'Cinematic Fly', description: 'Camera fly-through over a scene', thumbnail: '/thumbs/fly.jpg' },
+    { id: 'particle-explode', title: 'Particle Burst', description: 'GPU particles explosion', thumbnail: '/thumbs/particle.jpg' }
+  ];
+
+  function createFromTemplate(t) {
+    // In a real app: clone template scene JSON and open editor with it
+    setSelectedTemplate(t);
+    setView('editor');
+    // TODO: load template assets, skeleton, timeline
+  }
+
+  function newProject() {
+    const id = String(Date.now());
+    const p = { id, name: projectName, scene: selectedTemplate ? selectedTemplate.id : null, created: new Date() };
+    setProjects(prev => [p, ...prev]);
+    setProjectName('Untitled Project');
+    setView('editor');
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="bg-gradient-to-r from-indigo-600 to-violet-500 text-white p-4 shadow-md">
+        <div className="container mx-auto flex items-center justify-between">
+          <h1 className="text-xl font-semibold">RID3 Studio — 3D Animation Editor (Prototype)</h1>
+          <nav className="space-x-3">
+            <button onClick={() => setView('templates')} className="px-3 py-1 rounded-lg bg-white/10">Templates</button>
+            <button onClick={() => setView('projects')} className="px-3 py-1 rounded-lg bg-white/10">Projects</button>
+            <button onClick={() => setView('editor')} className="px-3 py-1 rounded-lg bg-white/10">Editor</button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="container mx-auto p-6">
+        {view === 'templates' && (
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold">3D Templates</h2>
+              <div className="text-sm text-slate-600">Professional-grade templates — models, rigs, cameras, and timelines included</div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {sampleTemplates.map(t => (
+                <div key={t.id} className="bg-white rounded-lg shadow p-3">
+                  <div className="h-40 bg-gray-100 rounded-md flex items-center justify-center"> 
+                    {/* In production: render realtime preview (threejs) or animated GIF */}
+                    <span className="text-sm text-slate-400">Preview: {t.title}</span>
+                  </div>
+                  <h3 className="mt-2 font-semibold">{t.title}</h3>
+                  <p className="text-sm text-slate-600">{t.description}</p>
+                  <div className="mt-3 flex gap-2">
+                    <button onClick={() => createFromTemplate(t)} className="px-3 py-1 rounded bg-indigo-600 text-white text-sm">Use template</button>
+                    <button onClick={() => alert('Open template details (not implemented)')} className="px-3 py-1 rounded border text-sm">Details</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 bg-white p-4 rounded shadow">
+              <h3 className="font-semibold mb-2">Create empty project</h3>
+              <div className="flex gap-2">
+                <input value={projectName} onChange={e => setProjectName(e.target.value)} className="flex-1 p-2 border rounded" />
+                <button onClick={newProject} className="px-4 py-2 rounded bg-emerald-600 text-white">Create</button>
+              </div>
+              <p className="text-sm text-slate-500 mt-2">You can import models (GLTF/GLB), textures, and audio later in the editor.</p>
+            </div>
+          </section>
+        )}
+
+        {view === 'projects' && (
+          <section>
+            <h2 className="text-2xl font-bold mb-4">Your Projects</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {projects.length === 0 && <div className="text-slate-500">No projects yet — create one from a template or make a new project.</div>}
+              {projects.map(p => (
+                <div key={p.id} className="bg-white p-3 rounded shadow">
+                  <div className="h-28 bg-gray-100 rounded mb-2 flex items-center justify-center">Preview</div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold">{p.name}</div>
+                      <div className="text-xs text-slate-500">{p.scene || 'Empty scene'}</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={() => { setSelectedTemplate(sampleTemplates.find(s=>s.id===p.scene)); setView('editor'); }} className="px-2 py-1 rounded border text-sm">Open</button>
+                      <button onClick={() => setProjects(prev => prev.filter(x => x.id !== p.id))} className="px-2 py-1 rounded border text-sm">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {view === 'editor' && (
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Left: assets & scene graph */}
+            <aside className="col-span-1 bg-white p-3 rounded shadow h-full">
+              <h3 className="font-semibold mb-2">Assets & Scene</h3>
+              <div className="text-sm text-slate-600 mb-2">Import: GLTF/GLB, OBJ, FBX (upload + cloud conversion), HDRI</div>
+              <div className="space-y-2">
+                <button className="w-full px-3 py-2 rounded border">Import model</button>
+                <button className="w-full px-3 py-2 rounded border">Import texture</button>
+                <button className="w-full px-3 py-2 rounded border">Add light</button>
+                <button className="w-full px-3 py-2 rounded border">Add camera</button>
+              </div>
+
+              <div className="mt-4">
+                <h4 className="font-medium">Scene graph</h4>
+                <ul className="text-sm text-slate-600 mt-2">
+                  <li>Camera
+                    <ul className="ml-4"> <li>Camera1</li> </ul>
+                  </li>
+                  <li>Lights
+                    <ul className="ml-4"><li>Sun</li></ul>
+                  </li>
+                </ul>
+              </div>
+            </aside>
+
+            {/* Center: 3D canvas */}
+            <div className="col-span-1 lg:col-span-1 bg-white rounded shadow p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="font-semibold">Editor — Viewport</div>
+                <div className="flex gap-2">
+                  <button className="px-2 py-1 rounded border text-sm">Play</button>
+                  <button className="px-2 py-1 rounded border text-sm">Pause</button>
+                  <button className="px-2 py-1 rounded border text-sm">Stop</button>
+                </div>
+              </div>
+
+              <div ref={editorRef} className="h-96 bg-black rounded flex items-center justify-center text-white">
+                {/* Replace this box with <Canvas> from @react-three/fiber in production. */}
+                <div className="text-center">
+                  <div className="text-lg font-semibold">3D Viewport (Three.js)</div>
+                  <div className="text-sm text-slate-300 mt-2">Real-time PBR, skeletal animation, GPU particles, and post-processing</div>
+                </div>
+              </div>
+
+              <div className="mt-3 text-xs text-slate-500">Hints: use transform tools, gizmos, select bones to keyframe, drag timeline markers.</div>
+            </div>
+
+            {/* Right: inspector & properties */}
+            <aside className="col-span-1 bg-white p-3 rounded shadow h-full">
+              <h3 className="font-semibold mb-2">Inspector</h3>
+              <div className="text-sm text-slate-600">Selected: <span className="font-medium">{selectedTemplate ? selectedTemplate.title : 'Scene Root'}</span></div>
+
+              <div className="mt-3">
+                <label className="text-xs text-slate-500">Transform</label>
+                <div className="flex gap-2 mt-1">
+                  <input className="p-1 border rounded w-20" placeholder="x" />
+                  <input className="p-1 border rounded w-20" placeholder="y" />
+                  <input className="p-1 border rounded w-20" placeholder="z" />
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <label className="text-xs text-slate-500">Material</label>
+                <div className="mt-1 text-sm">Base color, metallic, roughness, normal map</div>
+              </div>
+
+              <div className="mt-4 flex gap-2">
+                <button className="px-3 py-1 rounded bg-indigo-600 text-white">Keyframe</button>
+                <button className="px-3 py-1 rounded border">Clear keys</button>
+              </div>
+            </aside>
+
+            {/* Timeline (full-width under editor) */}
+            <div className="col-span-3 bg-white p-3 rounded shadow mt-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="font-semibold">Timeline</div>
+                <div className="text-sm text-slate-500">Frame: 0 | FPS: 30</div>
+              </div>
+
+              <div ref={timelineRef} className="h-36 bg-gradient-to-r from-slate-100 to-white rounded border flex items-center">
+                {/* In production: render tracks, keyframes, playhead, drag-and-drop, snapping, layers */}
+                <div className="w-full text-center text-slate-400">Timeline UI (drag to create keyframes, zoom, trim, audio waveform)</div>
+              </div>
+
+              <div className="mt-3 flex gap-2">
+                <button className="px-3 py-1 rounded bg-emerald-600 text-white">Export MP4</button>
+                <button className="px-3 py-1 rounded border">Export GLTF</button>
+                <button className="px-3 py-1 rounded border">Save Project</button>
+              </div>
+            </div>
+
+          </section>
+        )}
+
+        <footer className="mt-8 text-sm text-slate-500">Prototype UI — not a full implementation. Backend, asset hosting, high-quality render farm integration, real-time collaboration, and licensing for professional assets will be required for a production product.</footer>
+      </main>
+    </div>
+  );
+}
